@@ -1,9 +1,5 @@
 # Trabalho de Computação Escalável
 
-## Documentação do trabalho
-
-As [instruções do trabalho do semestre](docs/trabalho-semestre/README.md) reúnem os requisitos, o cronograma, as regras de uso de IA e os materiais originais fornecidos pela professora.
-
 ## Ingestão dos dados
 
 Com o Python 3 instalado, execute na raiz do repositório:
@@ -48,6 +44,7 @@ Foi utilizada IA generativa para:
 - implementar a leitura inicial dos CSVs em `src/main/scala/Dados.scala`;
 - implementar a automação dos testes de escalabilidade em `scripts/testes_escalabilidade.py`;
 - implementar a geração dos gráficos em `scripts/grafico_escalabilidade.py`;
-- organizar e transcrever as instruções da professora em `docs/trabalho-semestre/README.md`.
+- preparar o material de estudo da linguagem Scala da branch `estudos-scala`: enunciados dos exercícios (as respostas são dos integrantes), notas e scripts do ambiente Jupyter;
+- organizar e transcrever as instruções da professora em `docs/trabalho-semestre/README.md` (arquivo removido depois; permanece no histórico).
 
 Não foi utilizada IA generativa na implementação dos algoritmos paralelos ou distribuídos.
