@@ -61,8 +61,8 @@ object Divisao {
             i += 1
         }
 
-        if (total.quantidade < 2L * minAmostrasFolha || total.variancia <= 0.0) return None
-
+        val varianciaTotal = total.variancia
+        if (total.quantidade < 2L * minAmostrasFolha || varianciaTotal <= 0.0) return None
         var melhorCorte: Option[Corte] = None
         var melhorGanho = 0.0
         val nTotal = total.quantidade.toDouble
