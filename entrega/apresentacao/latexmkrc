@@ -1,0 +1,6 @@
+# Compila com XeLaTeX (exigido pelo tema); temporários em build/, PDF ao lado do .tex.
+$pdf_mode = 5;
+$xelatex = 'xelatex -interaction=nonstopmode -file-line-error %O %S';
+$aux_dir = 'build';
+$out_dir = '.';
+@default_files = ('apresentacao.tex');

@@ -1,0 +1,6 @@
+# Compila com pdfLaTeX; temporários em build/, PDF ao lado do .tex.
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error %O %S';
+$aux_dir = 'build';
+$out_dir = '.';
+@default_files = ('relatorio.tex');

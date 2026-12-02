@@ -1,0 +1,124 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% !TeX spellcheck = pt_BR
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[brazilian]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetheme[nosectionpage,nowatermark]{UEL}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\setbeamerfont{frametitle}{family=\sffamily,size=\large}
+\setbeamerfont{framesubtitle}{family=\sffamily,size=\small}
+\setbeamercolor{framesubtitle}{fg=uelgreen}
+
+% Destaques: \chave{termo}, \nota{rodapé do slide}, \numero{valor}{legenda}.
+\newcommand{\chave}[1]{\textcolor{dcblue}{\textbf{#1}}}
+\newcommand{\nota}[1]{{\color{dcgreydark}\scriptsize #1\par}}
+\newcommand{\numero}[2]{{\color{dcblue}\fontsize{22}{24}\selectfont\textbf{#1}}\par\scriptsize #2}
+
+\title[Título curto]{Título da apresentação}
+\subtitle{Subtítulo}
+\author[Autores]{Autor A \and Autor B \and Autor C \and Autor D}
+\institute{Computação Escalável\\Universidade Estadual de Londrina}
+\date{2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Seção}
+
+\begin{frame}{Texto e blocos}
+  \framesubtitle{Subtítulo do slide}
+  \begin{block}{Bloco}
+    Texto com \chave{destaque}.
+  \end{block}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.48\textwidth}
+      \begin{exampleblock}{Bloco de exemplo}
+        Texto.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}[T]{0.48\textwidth}
+      \begin{alertblock}{Bloco de alerta}
+        Texto.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Fluxo}
+  \centering
+  \begin{tikzpicture}[
+    etapa/.style={draw=dcgreydark,rounded corners=2pt,minimum width=2.4cm,minimum height=1.15cm,
+      align=center,fill=white,font=\sffamily\scriptsize},
+    flow/.style={-{Stealth[length=1.6mm,width=1.5mm]},draw=dcgreydark,line width=.8pt}
+  ]
+    \node[etapa] (s1) {Etapa 1};
+    \node[etapa,right=8mm of s1] (s2) {Etapa 2};
+    \node[etapa,right=8mm of s2] (s3) {Etapa 3};
+    \node[etapa,right=8mm of s3,fill=dcbluetint] (s4) {Etapa 4};
+    \foreach \a/\b in {s1/s2,s2/s3,s3/s4} \draw[flow] (\a.east) -- (\b.west);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Tabela}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{4cm}p{4cm}p{4cm}@{}}
+    \toprule
+    \textbf{Coluna 1} & \textbf{Coluna 2} & \textbf{Coluna 3} \\
+    \midrule
+    Linha 1 & Texto & Texto \\
+    Linha 2 & Texto & Texto \\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{0.25cm}
+  \nota{Nota da tabela.}
+\end{frame}
+
+\begin{frame}{Figura e tópicos}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering
+      % Trocar por: \includegraphics[width=\linewidth]{img/arquivo}
+      \begin{tikzpicture}
+        \draw[dcgrey,dashed] (0,0) rectangle node[text=dcgreydark]{Figura} (8,4.5);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{6pt}
+        \item Tópico 1
+        \item Tópico 2
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Números e três colunas}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.32\textwidth}
+      {\color{uelgreen}\large\textbf{Coluna 1}}\par\vspace{0.25cm}
+      \numero{00}{Legenda}
+    \end{column}
+    \begin{column}[T]{0.32\textwidth}
+      {\color{uelgreen}\large\textbf{Coluna 2}}\par\vspace{0.25cm}
+      \numero{00}{Legenda}
+    \end{column}
+    \begin{column}[T]{0.32\textwidth}
+      {\color{dcblue}\large\textbf{Coluna 3}}\par\vspace{0.25cm}
+      \numero{00}{Legenda}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\obrigado[Perguntas?]
+
+\end{document}
