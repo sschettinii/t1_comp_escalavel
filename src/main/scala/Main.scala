@@ -1,5 +1,6 @@
 import org.apache.spark.sql.SparkSession
 import randomforest.{Parametros, RandomForest}
+import knn.KnnSequencial
 import java.util.Locale
 
 object Main {
@@ -37,7 +38,11 @@ object Main {
                     val modelo = RandomForest.treinar(spark.sparkContext, xTreino, yTreino, params)
                     modelo.calcularRmse(xTeste, yTeste)
 
-                case "knn" =>
+                case "knnsequencial" =>
+                    val k = 5
+                    KnnSequencial.calcularRMSE(xTreino, yTreino, xTeste, yTeste, k)
+
+                case "knnparalelo" =>
                     throw new Exception("implementar knn")
             }
 
