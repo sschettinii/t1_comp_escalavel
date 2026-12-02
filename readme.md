@@ -34,6 +34,8 @@ Os dois algoritmos são chamados pela mesma interface, `runMain Main <algoritmo>
 RESULTADO,<algoritmo>,<dataset>,<n>,<tempo_ms>,<rmse>
 ```
 
+Também existe a opção `knnsequencial`, uma versão sequencial do kNN usada só como referência à versão paralelizada, pois deve produzir o mesmo RMSE que o kNN Paralelo, o que serviu para validar a implementação e também permite comparar os tempos de execução.
+
 O tempo medido não inclui a leitura do CSV nem a inicialização do Spark.
 
 ## Uso de IA generativa
