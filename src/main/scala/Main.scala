@@ -33,7 +33,6 @@ object Main {
                                         profundidadeMaxima = Some(14),
                                         minAmostrasDivisao = 2,
                                         minAmostrasFolha = 5,
-                                        numFaixas = 32,
                                         semente = 42L
                                 )
                     val modelo = RandomForest.treinar(spark.sparkContext, xTreino, yTreino, params)
@@ -52,8 +51,8 @@ object Main {
 
             println(String.format(
                 Locale.US,
-                "RESULTADO,%s,%s,%s,%s,%.2f,%.6f",
-                algoritmo, dataset, Int.box(n), kThreads, Double.box(tempo), Double.box(rmse)
+                "RESULTADO,%s,%s,%d,%s,%.2f,%.6f",
+                algoritmo, dataset, Int.box(n), Int.box(kThreads), Double.box(tempo), Double.box(rmse)
             ))
         } finally {
             spark.stop()
