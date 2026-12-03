@@ -1,13 +1,9 @@
 package knn
 
 object Vizinhos {
-
-// função pra prever o alvo de um ponto, ou seja, o cálculo da distância
-// dele pra todos os pontos do treino, pegar os k mais próximos e tirar a média dos alvos
     def preverPonto(ponto: Array[Double], xTreino: Array[Array[Double]],
                     yTreino: Array[Double], k: Int): Double = {
 
-        // distancia do ponto para os outros pontos
         val distancias = new Array[Double](xTreino.length)
         for (i <- 0 until xTreino.length) {
             distancias(i) = Distancia.euclidiana(ponto, xTreino(i))
@@ -25,8 +21,6 @@ object Vizinhos {
             escolhido(maisProximo) = true
             somaAlvos += yTreino(maisProximo)
         }
-
-        // A previsao eh a media dos alvos do k viizinhos
         somaAlvos / k
     }
 }

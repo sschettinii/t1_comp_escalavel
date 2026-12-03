@@ -8,10 +8,11 @@ object Main {
         val algoritmo = args(0).toLowerCase
         val dataset = args(1).toLowerCase
         val n = args(2).toInt
+        val kThreads = if (args.length >= 4) args(3) else "*"
 
         val spark = SparkSession.builder()
-            .appName(s"t1-comp-escalavel-$algoritmo-$dataset-$n")
-            .master("local[*]")
+            .appName(s"t1-comp-escalavel-$algoritmo-$dataset-$n-k$kThreads")
+            .master(s"local[$kThreads]")
             .getOrCreate()
         
         try {
@@ -51,7 +52,8 @@ object Main {
 
             println(String.format(
                 Locale.US,
-                "RESULTADO,%s,%s,%d,%.2f,%.6f", algoritmo, dataset, Int.box(n), Double.box(tempo), Double.box(rmse)
+                "RESULTADO,%s,%s,%s,%d,%.2f,%.6f",
+                algoritmo, dataset, Int.box(n), Int.box(kThreads), Double.box(tempo), Double.box(rmse)
             ))
         } finally {
             spark.stop()
