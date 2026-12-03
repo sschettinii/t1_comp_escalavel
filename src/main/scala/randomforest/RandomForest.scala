@@ -3,8 +3,7 @@ import org.apache.spark.SparkContext
 import scala.util.Random
 
 case class DadosTreinoBroadcast(
-    faixas: Array[Array[Int]],
-    cortes: Array[Array[Double]],
+    features: Array[Array[Double]],
     alvos: Array[Double]
 )
 
@@ -48,10 +47,7 @@ object RandomForest {
         yTreino: Array[Double],
         parametros: Parametros = Parametros()
     ): RandomForest = { 
-        val discretizados = Discretizador.discretizar(xTreino, parametros.numFaixas)
-        val bcDados = sc.broadcast(
-            DadosTreinoBroadcast(discretizados.faixas, discretizados.cortes, yTreino)
-        )
+        val bcDados = sc.broadcast(DadosTreinoBroadcast(xTreino, yTreino))
         val numParticoes = math.min(parametros.numArvores, math.max(1, sc.defaultParallelism * 2))
 
         try {
@@ -65,10 +61,9 @@ object RandomForest {
                         else Bootstrap.todosIndices(dados.alvos.length)
                     
                     ArvoreRegressao.treinar(
-                        dados.faixas,
+                        dados.features,
                         dados.alvos,
                         indices,
-                        dados.cortes,
                         parametros,
                         rng
                     )

@@ -8,5 +8,4 @@ case class Parametros(
     usarBootstrap: Boolean = true,
     minAmostrasFolha: Int = 1,
     semente: Long = 42L,
-    numFaixas: Int = 32
 )

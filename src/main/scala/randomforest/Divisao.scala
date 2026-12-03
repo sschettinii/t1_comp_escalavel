@@ -41,16 +41,14 @@ object Estatisticas {
 case class Corte(
     indiceAtributo: Int,
     valorCorte: Double,
-    faixaCorte: Int,
     ganho: Double
 )
 
 object Divisao {
     def acharMelhorCorte(
-        faixas: Array[Array[Int]],
+        features: Array[Array[Double]],
         alvos: Array[Double],
         indices: Array[Int],
-        cortes: Array[Array[Double]],
         atributos: Array[Int],
         minAmostrasFolha: Int
     ): Option[Corte] = {
@@ -70,35 +68,33 @@ object Divisao {
 
         while (a < atributos.length) {
             val atributo = atributos(a)
-            val cortesAtributo = cortes(atributo)
-            val numFaixas = cortesAtributo.length + 1
-            val histograma = Array.fill(numFaixas)(Estatisticas.Zero)
+            val ordenados = indices.sortBy(idx => features(idx)(atributo))
+            var esquerda = Estatisticas.Zero
             var k = 0
 
-            while(k < indices.length) {
-                val idx = indices(k)
-                val f = faixas(idx)(atributo)
-                histograma(f) = histograma(f).adicionar(alvos(idx))
-                k += 1
-            }
+            while (k < ordenados.length - 1) {
+                val idxAtual = ordenados(k)
+                val idxProximo = ordenados(k + 1)
+                esquerda = esquerda.adicionar(alvos(idxAtual))
 
-            var esquerda = Estatisticas.Zero
-            var f = 0
+                val valorAtual = features(idxAtual)(atributo)
+                val valorProximo = features(idxProximo)(atributo)
 
-            while(f < cortesAtributo.length) {
-                esquerda = esquerda + histograma(f)
-                val direita = total - esquerda
+                if (valorAtual < valorProximo) {
+                    val direita = total - esquerda
 
-                if(esquerda.quantidade >= minAmostrasFolha && direita.quantidade >= minAmostrasFolha) {
-                    val varianciaPonderada = (esquerda.quantidade / nTotal) * esquerda.variancia + (direita.quantidade / nTotal) * direita.variancia
-                    val ganho = varianciaTotal - varianciaPonderada
+                    if (esquerda.quantidade >= minAmostrasFolha && direita.quantidade >= minAmostrasFolha) {
+                        val varianciaPonderada = (esquerda.quantidade / nTotal) * esquerda.variancia + (direita.quantidade / nTotal) * direita.variancia
+                        val ganho = varianciaTotal - varianciaPonderada
 
-                    if (ganho > melhorGanho) {
-                        melhorGanho = ganho
-                        melhorCorte = Some(Corte(atributo, cortesAtributo(f), f, ganho))
+                        if (ganho > melhorGanho) {
+                            melhorGanho = ganho
+                            val valorCorte = (valorAtual + valorProximo) * 0.5
+                            melhorCorte = Some(Corte(atributo, valorCorte, ganho))
+                        }
                     }
                 }
-                f += 1
+                k += 1
             }
             a += 1
         }

@@ -14,14 +14,13 @@ case class ArvoreRegressao(raiz: No) {
 
 object ArvoreRegressao {
     def treinar(
-        faixas: Array[Array[Int]],
+        features: Array[Array[Double]],
         alvos: Array[Double],
         indices: Array[Int],
-        cortes: Array[Array[Double]],
         parametros: Parametros,
         rng: Random
     ): ArvoreRegressao = {
-        val numAtributos = cortes.length
+        val numAtributos = features(0).length
         val kAtributos = parametros.atributosPorCorte.getOrElse(math.max(1, math.sqrt(numAtributos).toInt)).min(numAtributos)
 
         def construirNo(indicesNo: Array[Int], profundidade: Int): No = {
@@ -34,13 +33,13 @@ object ArvoreRegressao {
             }
 
             val atributosSorteados = sortearAtributos(numAtributos, kAtributos, rng)
-            Divisao.acharMelhorCorte(faixas, alvos, indicesNo, cortes, atributosSorteados, parametros.minAmostrasFolha) match {
+            Divisao.acharMelhorCorte(features, alvos, indicesNo, atributosSorteados, parametros.minAmostrasFolha) match {
                 case None => Folha(calcularMedia(alvos, indicesNo))
                 case Some(corte) => val (indicesEsq, indicesDir) = particionar(
                     indicesNo,
-                    faixas,
+                    features,
                     corte.indiceAtributo,
-                    corte.faixaCorte
+                    corte.valorCorte
                 )
 
                 if (indicesEsq.isEmpty || indicesDir.isEmpty) { 
@@ -84,15 +83,15 @@ object ArvoreRegressao {
 
     def particionar(
         indices: Array[Int],
-        faixas: Array[Array[Int]],
+        features: Array[Array[Double]],
         indiceAtributo: Int,
-        faixaCorte: Int
+        valorCorte: Double
     ): (Array[Int], Array[Int]) = {
         var contEsq = 0
         var i = 0
 
         while (i < indices.length) {
-            if (faixas(indices(i))(indiceAtributo) <= faixaCorte) contEsq += 1
+            if (features(indices(i))(indiceAtributo) <= valorCorte) contEsq += 1
             i += 1
         }
 
@@ -103,7 +102,7 @@ object ArvoreRegressao {
         i = 0
         while (i < indices.length) {
             val idx = indices(i)
-            if (faixas(idx)(indiceAtributo) <= faixaCorte) {
+            if (features(idx)(indiceAtributo) <= valorCorte) {
                 esq(pe) = idx
                 pe += 1
             } else {
