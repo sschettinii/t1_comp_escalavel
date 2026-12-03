@@ -19,104 +19,474 @@
 \newcommand{\chave}[1]{\textcolor{dcblue}{\textbf{#1}}}
 \newcommand{\nota}[1]{{\color{dcgreydark}\scriptsize #1\par}}
 \newcommand{\numero}[2]{{\color{dcblue}\fontsize{22}{24}\selectfont\textbf{#1}}\par\scriptsize #2}
+% Caixa tracejada no lugar de uma figura que ainda falta
+\newcommand{\figura}[1]{\begin{tikzpicture}\draw[dcgrey,dashed] (0,0) rectangle node[text=dcgreydark,align=center]{#1} (8.5,4.8);\end{tikzpicture}}
+% Barra do diagrama de tarefas: \barra{linha}{início}{duração}{cor}
+\newcommand{\barra}[4]{\fill[#4] (#2,-#1+0.15) rectangle ++(#3,0.7); \draw[white,line width=.6pt] (#2,-#1+0.15) rectangle ++(#3,0.7);}
 
-\title[Título curto]{Título da apresentação}
-\subtitle{Subtítulo}
-\author[Autores]{Autor A \and Autor B \and Autor C \and Autor D}
+\title[KNN x Random Forest]{Paralelização de KNN e Random Forest para Regressão}
+\subtitle{Trabalho do Semestre: Processamento Paralelo e Distribuído de Dados}
+\author[Schettini, Garcia, Taniguti, Oya]{André Tomonaga Schettini \and Vitor da Costa Garcia \and Leonardo Ryoichi Yakushijin Taniguti \and Vinicius Yudi Oya}
 \institute{Computação Escalável\\Universidade Estadual de Londrina}
-\date{2026}
+\date{04/12/2026}
 
 \begin{document}
 
 \maketitle
 
-\section{Seção}
+% ============================================================
+\section{Introdução}
+% Apresenta: [PREENCHER] (~2 min)
 
-\begin{frame}{Texto e blocos}
-  \framesubtitle{Subtítulo do slide}
-  \begin{block}{Bloco}
-    Texto com \chave{destaque}.
-  \end{block}
-  \vspace{0.25cm}
+\begin{frame}{Tarefa e algoritmos}
+  \framesubtitle{Regressão: prever um valor numérico contínuo}
   \begin{columns}[T,onlytextwidth]
     \begin{column}[T]{0.48\textwidth}
-      \begin{exampleblock}{Bloco de exemplo}
-        Texto.
-      \end{exampleblock}
+      \begin{block}{Random Forest}
+        \begin{itemize}
+          \item \textit{Ensemble} de $m = 100$ árvores de decisão
+          \item Paralelização por \chave{decomposição de tarefas}
+          \item Cada tarefa constrói árvores completas
+        \end{itemize}
+      \end{block}
     \end{column}
     \begin{column}[T]{0.48\textwidth}
-      \begin{alertblock}{Bloco de alerta}
-        Texto.
-      \end{alertblock}
+      \begin{block}{KNN}
+        \begin{itemize}
+          \item Média dos $K = 5$ vizinhos mais próximos
+          \item Paralelização por \chave{decomposição de dados}
+          \item Pontos de teste divididos entre as \textit{threads}
+        \end{itemize}
+      \end{block}
     \end{column}
   \end{columns}
+  \vspace{0.3cm}
+  \nota{Objetivo: comparar tempo de execução e escalabilidade conforme o volume de dados aumenta.}
 \end{frame}
 
-\begin{frame}{Fluxo}
-  \centering
-  \begin{tikzpicture}[
-    etapa/.style={draw=dcgreydark,rounded corners=2pt,minimum width=2.4cm,minimum height=1.15cm,
-      align=center,fill=white,font=\sffamily\scriptsize},
-    flow/.style={-{Stealth[length=1.6mm,width=1.5mm]},draw=dcgreydark,line width=.8pt}
-  ]
-    \node[etapa] (s1) {Etapa 1};
-    \node[etapa,right=8mm of s1] (s2) {Etapa 2};
-    \node[etapa,right=8mm of s2] (s3) {Etapa 3};
-    \node[etapa,right=8mm of s3,fill=dcbluetint] (s4) {Etapa 4};
-    \foreach \a/\b in {s1/s2,s2/s3,s3/s4} \draw[flow] (\a.east) -- (\b.west);
-  \end{tikzpicture}
-\end{frame}
-
-\begin{frame}{Tabela}
+\begin{frame}{Conjuntos de dados}
+  \framesubtitle{Dois datasets reais do UCI com características diferentes}
   \centering
   \small
   \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{@{}p{4cm}p{4cm}p{4cm}@{}}
+  \begin{tabular}{@{}p{3.2cm}p{4.6cm}p{4.6cm}@{}}
     \toprule
-    \textbf{Coluna 1} & \textbf{Coluna 2} & \textbf{Coluna 3} \\
+    & \textbf{3D Road Network} & \textbf{SGEMM GPU Kernel} \\
     \midrule
-    Linha 1 & Texto & Texto \\
-    Linha 2 & Texto & Texto \\
+    Linhas & 434.874 & 241.600 \\
+    Atributos & 2 contínuos (longitude, latitude) & 14 discretos (configurações) \\
+    Alvo & Altitude (m) & Tempo médio do kernel (ms) \\
+    Atributos por nó (RF) & $\lfloor\sqrt{2}\rfloor = 1$ & $\lfloor\sqrt{14}\rfloor = 3$ \\
     \bottomrule
   \end{tabular}\par
-  \vspace{0.25cm}
-  \nota{Nota da tabela.}
+  \vspace{0.3cm}
+  \nota{Amostra de $n$ linhas sorteada com semente fixa (42); divisão 80\% treino / 20\% teste.}
 \end{frame}
 
-\begin{frame}{Figura e tópicos}
+% ============================================================
+\section{Ambiente e interface}
+% Apresenta: [PREENCHER] (~2 min)
+
+\begin{frame}{Ambiente de execução}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{Software}
+        \begin{itemize}
+          \item Scala 2.13.18 sobre Apache Spark 4.2.0
+          \item Modo local: \texttt{local[k]}, uma JVM, $k$ \textit{threads}
+          \item sbt 1.12.15, OpenJDK 21
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{Hardware}
+        \begin{itemize}
+          \item {[PREENCHER: CPU, núcleos/\textit{threads}]}
+          \item {[PREENCHER: RAM]}
+          \item JVM limitada a 4 GB (\texttt{-Xmx4g})
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Mesmas condições para os dois algoritmos}
+    Mesma máquina, mesmo número de \textit{threads} ($k = $ [PREENCHER]) e mesmo limite de memória.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Interface comum e medição de tempo}
+  \begin{block}{Mesma interface de execução}
+    \small
+\begin{verbatim}
+sbt "runMain Main <algoritmo> <dataset> <n> [threads]"
+\end{verbatim}
+  \end{block}
+  \begin{block}{Mesmo formato de saída}
+    \small
+\begin{verbatim}
+RESULTADO,<algoritmo>,<dataset>,<n>,<threads>,<tempo_ms>,<rmse>
+\end{verbatim}
+  \end{block}
+  \begin{alertblock}{O que o tempo medido não inclui}
+    Leitura do CSV e inicialização do Spark.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Random Forest}
+% Apresenta: André e Vitor (~5 min)
+
+\begin{frame}{Random Forest: algoritmo}
+  \begin{itemize}
+    \setlength{\itemsep}{6pt}
+    \item Cada árvore é treinada com uma amostra de \textit{bootstrap} (sorteio com reposição, mesmo tamanho do treino)
+    \item Em cada nó, sorteia $\sqrt{d}$ atributos
+    \item Para cada atributo: ordena os pontos e testa todos os cortes, com o limite no ponto médio
+    \item Escolhe o corte com maior \chave{redução da variância}
+    \item Parada: profundidade máxima 14, mínimo de 5 instâncias por folha
+    \item Previsão: média das folhas de todas as árvores
+  \end{itemize}
+  \vspace{0.3cm}
+  \nota{Custo do ajuste: $O(m \cdot D \cdot \sqrt{d} \cdot n \log n)$, log-linear em $n$.}
+\end{frame}
+
+\begin{frame}{Random Forest: decomposição de tarefas}
+  \centering
+  \begin{tikzpicture}[
+    caixa/.style={draw=dcgreydark,rounded corners=2pt,minimum width=2.4cm,minimum height=1cm,
+      align=center,fill=white,font=\sffamily\scriptsize},
+    flow/.style={-{Stealth[length=1.6mm,width=1.5mm]},draw=dcgreydark,line width=.8pt}
+  ]
+    \node[caixa,fill=dcbluetint] (dados) {Treino\\(\textit{broadcast})};
+    \node[caixa,right=10mm of dados] (p) {100 árvores\\em $2k$ partições};
+    \node[caixa,right=10mm of p,yshift=8mm] (t1) {\textit{Thread} 1\\árvores 0--3};
+    \node[caixa,right=10mm of p,yshift=-8mm] (tk) {\textit{Thread} $k$\\...};
+    \node[caixa,right=10mm of t1,yshift=-8mm,fill=dcbluetint] (c) {\texttt{collect()}\\no \textit{driver}};
+    \draw[flow] (dados) -- (p);
+    \draw[flow] (p) -- (t1.west);
+    \draw[flow] (p) -- (tk.west);
+    \draw[flow] (t1.east) -- (c);
+    \draw[flow] (tk.east) -- (c);
+  \end{tikzpicture}
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item Árvores são independentes: problema \chave{embaraçosamente paralelo}
+    \item Cada árvore tem sua própria semente: sem estado compartilhado, sem sincronização
+    \item $2k$ partições: balanceamento de carga $\times$ custo fixo por tarefa
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Random Forest: implementação no Spark}
+  \framesubtitle{\texttt{RandomForest.treinar} (simplificado)}
+  \scriptsize
+\begin{verbatim}
+val bcDados = sc.broadcast(DadosTreinoBroadcast(xTreino, yTreino))     // (1)
+val numParticoes = min(numArvores, 2 * sc.defaultParallelism)
+
+val arvores = sc.parallelize(0 until numArvores, numParticoes)         // (2)
+  .map { idArvore =>
+    val rng = new Random(semente + idArvore)                            // (3)
+    val indices = Bootstrap.sortearIndices(n, rng)
+    ArvoreRegressao.treinar(bcDados.value.features, bcDados.value.alvos,
+                            indices, parametros, rng)
+  }
+  .collect()                                                            // (4)
+\end{verbatim}
+  \normalsize
+  \begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Treino enviado \chave{uma vez} e só lido pelas tarefas
+    \item O RDD contém só os \chave{IDs das árvores}: cada tarefa recebe números inteiros, não dados
+    \item Semente por árvore: resultado não depende da ordem de execução
+    \item Só as árvores prontas voltam ao \textit{driver}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Random Forest: por que $2k$ partições?}
+  \framesubtitle{Exemplo ilustrativo com $k = 4$ \textit{threads} e árvores de custos diferentes}
+  \centering
+  \begin{tikzpicture}[x=0.42cm,y=0.42cm,font=\sffamily\scriptsize]
+    % k partições (estático)
+    \node[anchor=west] at (0,1.2) {\textbf{$k$ partições}: 1 tarefa por \textit{thread}};
+    \foreach \t in {1,...,4} \node[anchor=east] at (0,-\t+0.5) {T\t};
+    \barra{1}{0}{10}{dcblue}
+    \foreach \t in {2,3,4} {\barra{\t}{0}{4}{dcblue} \fill[dcgrey!40] (4,-\t+0.15) rectangle (10,-\t+0.85);}
+    \draw[dashed,dcgreydark] (10,0.6) -- (10,-4.2) node[below] {fim: 10};
+    % 2k partições (dinâmico)
+    \begin{scope}[xshift=7.6cm]
+      \node[anchor=west] at (0,1.2) {\textbf{$2k$ partições}: fila de tarefas};
+      \foreach \t in {1,...,4} \node[anchor=east] at (0,-\t+0.5) {T\t};
+      \barra{1}{0}{5}{dcblue} \fill[dcgrey!40] (5,-0.85) rectangle (6,-0.15);
+      \barra{2}{0}{5}{dcblue} \fill[dcgrey!40] (5,-1.85) rectangle (6,-1.15);
+      \foreach \t in {3,4} {\barra{\t}{0}{2}{dcblue} \barra{\t}{2}{2}{uelgreen} \barra{\t}{4}{2}{uelgreen}}
+      \draw[dashed,dcgreydark] (6,0.6) -- (6,-4.2) node[below] {fim: 6};
+    \end{scope}
+  \end{tikzpicture}\par
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item O tempo das árvores varia (\textit{bootstrap}, cortes, parada antecipada)
+    \item Com tarefas menores, a \textit{thread} que termina antes \chave{pega a próxima tarefa da fila}
+    \item Mais partições $\Rightarrow$ melhor balanceamento, mas mais custo fixo por tarefa
+  \end{itemize}
+  \nota{Cinza: \textit{thread} ociosa. Verde: tarefas pegas dinamicamente da fila do Spark. $2k$ é uma heurística (o Spark recomenda 2--4 tarefas por núcleo).}
+\end{frame}
+
+% ============================================================
+\section{KNN}
+% Apresenta: Leonardo e Vinicius (~5 min)
+
+\begin{frame}{KNN: algoritmo}
+  \begin{itemize}
+    \setlength{\itemsep}{6pt}
+    \item Não há treino: o modelo é o próprio conjunto de treino
+    \item Para cada ponto de teste: distância euclidiana até todos os pontos de treino
+    \item Seleciona os $K = 5$ mais próximos com $K$ passagens, em $O(K \cdot n)$
+    \item Previsão: média do alvo dos vizinhos
+  \end{itemize}
+  \vspace{0.3cm}
+  \nota{Custo: $O(n_{teste} \cdot n_{treino} \cdot d)$, quadrático em $n$.}
+\end{frame}
+
+\begin{frame}{KNN: decomposição de dados}
+  \centering
+  \begin{tikzpicture}[
+    caixa/.style={draw=dcgreydark,rounded corners=2pt,minimum width=2.4cm,minimum height=1cm,
+      align=center,fill=white,font=\sffamily\scriptsize},
+    flow/.style={-{Stealth[length=1.6mm,width=1.5mm]},draw=dcgreydark,line width=.8pt}
+  ]
+    \node[caixa,fill=dcbluetint] (dados) {Treino\\(\textit{broadcast})};
+    \node[caixa,right=10mm of dados] (p) {Pontos de teste\\em $k$ partições};
+    \node[caixa,right=10mm of p,yshift=8mm] (t1) {\textit{Thread} 1\\erros$^2$};
+    \node[caixa,right=10mm of p,yshift=-8mm] (tk) {\textit{Thread} $k$\\erros$^2$};
+    \node[caixa,right=10mm of t1,yshift=-8mm,fill=dcbluetint] (c) {\texttt{sum()}\\RMSE};
+    \draw[flow] (dados) -- (p);
+    \draw[flow] (p) -- (t1.west);
+    \draw[flow] (p) -- (tk.west);
+    \draw[flow] (t1.east) -- (c);
+    \draw[flow] (tk.east) -- (c);
+  \end{tikzpicture}
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item Cada ponto custa o mesmo: uma partição por \textit{thread} já equilibra a carga
+    \item Treino só é lido: sem sincronização
+    \item Validação: versão sequencial gera o mesmo RMSE
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{KNN: implementação no Spark}
+  \framesubtitle{\texttt{KnnParalelo.calcularRmse} (simplificado)}
+  \scriptsize
+\begin{verbatim}
+val bcDados = sc.broadcast(TreinoBroadcast(xTreino, yTreino))         // (1)
+val numParticoes = sc.defaultParallelism                               // = k
+
+val somaErros = sc.parallelize(xTeste.zip(yTeste), numParticoes)       // (2)
+  .map { case (ponto, alvo) =>
+    val previsto = Vizinhos.preverPonto(ponto, bcDados.value.x,
+                                        bcDados.value.y, K)            // (3)
+    (previsto - alvo) * (previsto - alvo)
+  }
+  .sum()                                                               // (4)
+math.sqrt(somaErros / yTeste.length)
+\end{verbatim}
+  \normalsize
+  \begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item Treino \chave{replicado}: todas as \textit{threads} precisam dele inteiro
+    \item Os \chave{pontos de teste} é que são divididos entre as partições
+    \item Mesma função de predição da versão sequencial
+    \item Cada ponto devolve só um número; a soma é a única comunicação de volta
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Comparando as duas paralelizações}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}p{3.6cm}p{4.4cm}p{4.4cm}@{}}
+    \toprule
+    & \textbf{Random Forest} & \textbf{KNN} \\
+    \midrule
+    Decomposição & Tarefas & Dados \\
+    O que é dividido & IDs das 100 árvores & Pontos de teste \\
+    O que é replicado & Treino (\textit{broadcast}) & Treino (\textit{broadcast}) \\
+    Unidade de trabalho & 1 árvore completa & 1 ponto de teste \\
+    Partições & $2k$ & $k$ \\
+    Custo por unidade & Variável & Uniforme \\
+    Volta ao \textit{driver} & 100 árvores (\texttt{collect}) & 1 número (\texttt{sum}) \\
+    Paralelismo máximo & 100 (nº de árvores) & $n_{teste}$ \\
+    Parte sequencial & Predição e RMSE & Raiz do RMSE \\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{0.3cm}
+  \nota{Nos dois casos não há escrita compartilhada entre as tarefas: nenhum \textit{lock} ou sincronização é necessário.}
+\end{frame}
+
+\begin{frame}{Validando a paralelização}
+  \framesubtitle{O resultado não pode depender do número de \textit{threads}}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{Random Forest}
+        \begin{itemize}
+          \item Mesmo RMSE com 1 e com $k$ \textit{threads}
+          \item Garantido pela semente por árvore
+          \item {[PREENCHER: RMSE com 1 e $k$ \textit{threads}]}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{KNN}
+        \begin{itemize}
+          \item Paralelo e sequencial com o mesmo RMSE
+          \item Mesma função \texttt{preverPonto}
+          \item {[PREENCHER: RMSE paralelo e sequencial]}
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{alertblock}{Custo fixo do paralelismo}
+    Com 10 mil pontos, o KNN sequencial levou [PREENCHER] ms e o paralelo [PREENCHER] ms: com pouco trabalho, o custo de agendar tarefas no Spark supera o ganho.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Resultados}
+% Apresenta: [PREENCHER] (~5 min)
+
+\begin{frame}{Metodologia experimental}
+  \begin{itemize}
+    \setlength{\itemsep}{6pt}
+    \item De 10 mil a 150 mil pontos, em passos de 10 mil (15 pontos por curva)
+    \item {[PREENCHER: número de repetições por ponto]}
+    \item Execução automatizada: \texttt{scripts/testes\_escalabilidade.py}
+    \item Gráficos: \texttt{scripts/grafico\_escalabilidade.py}
+    \item Computador sem outras aplicações abertas durante os testes
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3D Road Network}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.62\textwidth}
       \centering
-      % Trocar por: \includegraphics[width=\linewidth]{img/arquivo}
-      \begin{tikzpicture}
-        \draw[dcgrey,dashed] (0,0) rectangle node[text=dcgreydark]{Figura} (8,4.5);
-      \end{tikzpicture}
+      % Trocar por: \includegraphics[width=\linewidth]{img/grafico_road}
+      \figura{Gráfico: 3D Road Network}
     \end{column}
     \begin{column}{0.35\textwidth}
       \begin{itemize}
         \setlength{\itemsep}{6pt}
-        \item Tópico 1
-        \item Tópico 2
+        \item 10 mil: KNN [PREENCHER] s, RF [PREENCHER] s
+        \item 150 mil: KNN [PREENCHER] s, RF [PREENCHER] s
+        \item RF [PREENCHER]$\times$ mais rápida com 150 mil
+        \item KNN: curva convexa (quadrático)
+        \item RF: quase linear (log-linear)
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Números e três colunas}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}[T]{0.32\textwidth}
-      {\color{uelgreen}\large\textbf{Coluna 1}}\par\vspace{0.25cm}
-      \numero{00}{Legenda}
+\begin{frame}{SGEMM GPU Kernel Performance}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering
+      % Trocar por: \includegraphics[width=\linewidth]{img/grafico_sgemm}
+      \figura{Gráfico: SGEMM}
     \end{column}
-    \begin{column}[T]{0.32\textwidth}
-      {\color{uelgreen}\large\textbf{Coluna 2}}\par\vspace{0.25cm}
-      \numero{00}{Legenda}
-    \end{column}
-    \begin{column}[T]{0.32\textwidth}
-      {\color{dcblue}\large\textbf{Coluna 3}}\par\vspace{0.25cm}
-      \numero{00}{Legenda}
+    \begin{column}{0.35\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{6pt}
+        \item 10 mil: KNN [PREENCHER] s, RF [PREENCHER] s
+        \item 150 mil: KNN [PREENCHER] s, RF [PREENCHER] s
+        \item RF [PREENCHER]$\times$ mais rápida com 150 mil
+        \item KNN [PREENCHER]$\times$ mais lento que no Road: 14 atributos por distância
+        \item RF [PREENCHER]$\times$ mais lenta que no Road: 3 atributos por nó em vez de 1
+      \end{itemize}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Gargalos e relação com a teoria}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.48\textwidth}
+      \begin{alertblock}{KNN}
+        \begin{itemize}
+          \item Paralelismo divide o tempo por uma constante, mas o custo continua quadrático
+          \item Cada ponto compara com todo o treino
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}[T]{0.48\textwidth}
+      \begin{alertblock}{Random Forest}
+        \begin{itemize}
+          \item Paralelismo limitado a 100 árvores
+          \item Tempo depende da \textit{thread} mais lenta
+          \item Predição sequencial no \textit{driver}
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Conjuntos pequenos}
+    Tempos parecidos: custos fixos do Spark (\textit{broadcast}, agendamento) dominam.
+  \end{exampleblock}
+\end{frame}
+
+% ============================================================
+\section{Conclusões}
+% Apresenta: [PREENCHER] (~3 min)
+
+\begin{frame}{Conclusões}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.32\textwidth}
+      {\color{uelgreen}\large\textbf{Road, 150 mil}}\par\vspace{0.25cm}
+      \numero{?$\times$}{RF mais rápida que o KNN [PREENCHER]}
+    \end{column}
+    \begin{column}[T]{0.32\textwidth}
+      {\color{uelgreen}\large\textbf{SGEMM, 150 mil}}\par\vspace{0.25cm}
+      \numero{?$\times$}{RF mais rápida que o KNN [PREENCHER]}
+    \end{column}
+    \begin{column}[T]{0.32\textwidth}
+      {\color{dcblue}\large\textbf{10 mil}}\par\vspace{0.25cm}
+      \numero{?$\times$}{Diferença entre os dois [PREENCHER]}
+    \end{column}
+  \end{columns}
+  \vspace{0.5cm}
+  \begin{block}{Principal conclusão}
+    A complexidade do algoritmo pesa mais que o paralelismo: dividir o trabalho entre \textit{threads} não muda o crescimento quadrático do KNN.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Limitações e trabalhos futuros}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{KNN}
+        \begin{itemize}
+          \item Estruturas de busca: KD-tree
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}[T]{0.48\textwidth}
+      \begin{block}{Random Forest}
+        \begin{itemize}
+          \item Predição paralela
+          \item Decomposição por nó (granularidade mais fina)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Ambiente}
+    Variar o número de \textit{threads}; \textit{cluster} com Docker (\textit{master} e \textit{workers}).
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Uso de IA generativa}
+  \begin{itemize}
+    \setlength{\itemsep}{6pt}
+    \item \chave{Não} utilizada na implementação dos algoritmos paralelos
+    \item Utilizada em: ingestão dos dados, leitura dos CSVs, scripts de teste e gráficos
+    \item {[PREENCHER: demais usos, conforme a declaração do README e do relatório]}
+  \end{itemize}
 \end{frame}
 
 \obrigado[Perguntas?]
