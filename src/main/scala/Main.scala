@@ -52,8 +52,8 @@ object Main {
 
             println(String.format(
                 Locale.US,
-                "RESULTADO,%s,%s,%s,%d,%.2f,%.6f",
-                algoritmo, dataset, Int.box(n), Int.box(kThreads), Double.box(tempo), Double.box(rmse)
+                "RESULTADO,%s,%s,%s,%s,%.2f,%.6f",
+                algoritmo, dataset, Int.box(n), kThreads, Double.box(tempo), Double.box(rmse)
             ))
         } finally {
             spark.stop()
