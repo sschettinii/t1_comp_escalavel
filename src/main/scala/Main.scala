@@ -1,6 +1,6 @@
 import org.apache.spark.sql.SparkSession
 import randomforest.{Parametros, RandomForest}
-import knn.KnnSequencial
+import knn.{KnnParalelo, KnnSequencial}
 import java.util.Locale
 
 object Main {
@@ -40,10 +40,11 @@ object Main {
 
                 case "knnsequencial" =>
                     val k = 5
-                    KnnSequencial.calcularRMSE(xTreino, yTreino, xTeste, yTeste, k)
+                    KnnSequencial.calcularRmse(xTreino, yTreino, xTeste, yTeste, k)
 
-                case "knnparalelo" =>
-                    throw new Exception("implementar knn")
+                case "knn" =>
+                    val k = 5
+                    KnnParalelo.calcularRmse(spark.sparkContext, xTreino, yTreino, xTeste, yTeste, k)
             }
 
             val tempo = (System.nanoTime() - inicio) / 1e6

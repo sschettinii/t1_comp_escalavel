@@ -1,7 +1,7 @@
 package knn
 
 object KnnSequencial {
-    def calcularRMSE(xTreino: Array[Array[Double]], yTreino: Array[Double],
+    def calcularRmse(xTreino: Array[Array[Double]], yTreino: Array[Double],
     xTeste: Array[Array[Double]], yTeste: Array[Double], k: Int): Double = {
 
         // prevê cada ponto de teste e calcula o RMSE
