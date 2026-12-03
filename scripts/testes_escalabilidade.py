@@ -9,13 +9,13 @@ Contrato com o programa Scala
 -----------------------------
 O script chama, via sbt::
 
-    runMain <classe> <algoritmo> <dataset> <n>
+    runMain <classe> <algoritmo> <dataset> <n> <threads>
 
-por exemplo ``runMain Main knn road 10000``. Ao final de cada execução o
+por exemplo ``runMain Main knn road 10000 16``. Ao final de cada execução o
 programa deve imprimir UMA linha neste formato (é o formato de saída comum aos
 dois algoritmos)::
 
-    RESULTADO,<algoritmo>,<dataset>,<n>,<tempo_ms>,<rmse>
+    RESULTADO,<algoritmo>,<dataset>,<n>,<threads>,<tempo_ms>,<rmse>
 
 O tempo deve medir só o algoritmo, sem a leitura do CSV e sem a inicialização
 do Spark, como pedem as instruções do trabalho.
@@ -39,7 +39,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 PREFIXO = "RESULTADO,"
-CABECALHO = ("algoritmo", "dataset", "n", "repeticao", "tempo_ms", "rmse", "data_hora")
+CABECALHO = ("algoritmo", "dataset", "n", "threads", "repeticao", "tempo_ms", "rmse", "data_hora")
 
 
 def parse_args() -> argparse.Namespace:
@@ -53,6 +53,7 @@ def parse_args() -> argparse.Namespace:
         "--repeticoes", type=int, default=3,
         help="quantas vezes medir cada tamanho (o gráfico usa a média)",
     )
+    parser.add_argument("--threads", default="*", help="número de threads do Spark (padrão: todos os núcleos)")
     parser.add_argument("--classe", default="Main", help="classe com o main do projeto")
     parser.add_argument("--saida", default="resultados/tempos.csv")
     return parser.parse_args()
@@ -67,9 +68,9 @@ def localizar_sbt() -> str:
 
 
 def rodar(sbt: str, classe: str, algoritmo: str, dataset: str,
-          tamanhos: list[int], repeticoes: int) -> list[list[str]]:
+          tamanhos: list[int], repeticoes: int, threads: str) -> list[list[str]]:
     comandos = [
-        f"runMain {classe} {algoritmo} {dataset} {n}"
+        f"runMain {classe} {algoritmo} {dataset} {n} {threads}"
         for n in tamanhos
         for _ in range(repeticoes)
     ]
@@ -91,12 +92,12 @@ def rodar(sbt: str, classe: str, algoritmo: str, dataset: str,
         # O sbt pode prefixar a saída do programa com "[info] "; procuramos o marcador na linha
         if PREFIXO in linha:
             campos = linha[linha.index(PREFIXO):].strip().split(",")[1:]
-            if len(campos) != 5:
+            if len(campos) != 6:
                 print(f"[aviso] linha de resultado mal formada: {linha.strip()}")
                 continue
             resultados.append(campos)
-            print(f"  {campos[0]} {campos[1]} n={campos[2]}: {campos[3]} ms, rmse={campos[4]}",
-                  flush=True)
+            print(f"  {campos[0]} {campos[1]} n={campos[2]} threads={campos[3]}: "
+                  f"{campos[4]} ms, rmse={campos[5]}", flush=True)
         elif "[error]" in linha or "Exception" in linha:
             print("  " + linha.rstrip(), flush=True)
 
@@ -124,12 +125,12 @@ def main() -> int:
         for algoritmo in args.algoritmos:
             for dataset in args.datasets:
                 contagem: dict[str, int] = {}
-                for alg, ds, n, tempo_ms, rmse in rodar(
-                    sbt, args.classe, algoritmo, dataset, tamanhos, args.repeticoes
+                for alg, ds, n, threads, tempo_ms, rmse in rodar(
+                    sbt, args.classe, algoritmo, dataset, tamanhos, args.repeticoes, args.threads
                 ):
                     contagem[n] = contagem.get(n, 0) + 1
                     agora = datetime.now().isoformat(timespec="seconds")
-                    escritor.writerow((alg, ds, n, contagem[n], tempo_ms, rmse, agora))
+                    escritor.writerow((alg, ds, n, threads, contagem[n], tempo_ms, rmse, agora))
                 arquivo.flush()
 
     print(f"\n[ok] resultados em {saida}")
