@@ -66,6 +66,8 @@
 }
 \renewcommand{\headrulewidth}{0pt}
 \setlength{\headsep}{2.5cm}
+% altura do cabeçalho suficiente para o logo (evita que ele invada o texto)
+\setlength{\headheight}{56pt}
 \fancyheadoffset{1cm}
 
 
@@ -140,7 +142,7 @@ O primeiro algoritmo é a Random Forest, um \textit{ensemble} de árvores de dec
 
 O segundo algoritmo é o KNN (\textit{k-Nearest Neighbors}), que prevê o valor de uma instância a partir da média dos valores das instâncias de treino mais próximas a ela. Para a paralelização, utilizamos a decomposição de dados, em que os pontos de teste são divididos entre as \textit{threads} e cada uma é responsável por prever os pontos da sua parte.
 
-Os dois algoritmos foram avaliados em dois conjuntos de dados reais com características diferentes: o 3D Road Network, com apenas 2 atributos contínuos, e o SGEMM GPU Kernel Performance, com 14 atributos discretos. Em cada conjunto, o tempo de execução foi medido com tamanhos de 10 mil a 150 mil pontos, em passos de 10 mil.
+Os dois algoritmos foram avaliados em dois conjuntos de dados reais com características diferentes: o 3D Road Network, com apenas 2 atributos contínuos, e o SGEMM GPU Kernel Performance, com 14 atributos discretos. Em cada conjunto, o tempo de execução foi medido em 10 tamanhos crescentes, de 10\% a 100\% do conjunto completo, com e sem paralelização. Como avaliação adicional, também medimos o tempo de cada algoritmo com diferentes números de \textit{threads}.
 
 \section{Algoritmos Implementados}
 
@@ -149,16 +151,16 @@ Os dois algoritmos foram avaliados em dois conjuntos de dados reais com caracter
 
 O algoritmo Random Forest consiste na construção de $m=100$ árvores de decisão com partes de mesmo tamanho do conjunto de dados original amostradas utilizando a técnica de \textit{bootstrapping} (amostragem aleatória com repetição). Cada divisão da árvore de decisão é realizada usando apenas uma pequena parte aleatória dos atributos disponíveis no conjunto de dados ($\sqrt{d}$), de forma que cada uma seja menos correlacionada com as outras. Para cada atributo sorteado, os pontos do nó são ordenados por esse atributo e todos os cortes entre valores consecutivos são testados, com o corte no ponto médio. Por fim, a saída de cada árvore é dada pela média do alvo $y$ das instâncias do nó-folha, e a do ensemble é dada pela média das saídas de todas as $m$ árvores.
 
-Como estamos trabalhando com o problema de regressão, a implementação das árvores de decisão escolhe o corte a partir da redução da variância para cada divisão. O crescimento das árvores é limitado a profundidade máxima de 14 e o mínimo de 5 instâncias por nó folha. Qualquer redução da variância leva à uma divisão.
+Como estamos trabalhando com o problema de regressão, a implementação das árvores de decisão escolhe o corte a partir da redução da variância para cada divisão. O crescimento das árvores é limitado a profundidade máxima de 14 e o mínimo de 5 instâncias por nó folha. Qualquer redução da variância leva a uma divisão.
 
 Como em cada nó os pontos são ordenados para cada um dos $\sqrt{d}$ atributos sorteados, e os nós de um mesmo nível dividem entre si as $n$ instâncias da amostra, o custo de construir um nível da árvore é $O(\sqrt{d} \cdot n \log n)$. Com a profundidade limitada a $D = 14$, o custo total de ajuste da floresta é $O(m \cdot D \cdot \sqrt{d} \cdot n \log n)$, ou seja, \textbf{cresce de forma log-linear com o tamanho do conjunto de dados}.
 
-Como esse algoritmo é vergonhosamente paralelizavel, decidimos implementar a decomposição de tarefas, onde cada \textit{thread} é responsável pelo treinamento de uma árvore de decisão completa, e segue para o treinamento da seguinte quando acaba sua tarefa. Utilizamos o Spark em modo (\texttt{local[k]}), em uma JVM, com $k$ \textit{threads} como executores. As $m=100$ árvores são divididas em $2k$ partições, de forma que exista um equilíbrio entre o balanceamento de carga e o custo fixo por tarefa no Spark (gerenciamento das \textit{threads}).
+Como esse algoritmo é vergonhosamente paralelizável, decidimos implementar a decomposição de tarefas, onde cada \textit{thread} é responsável pelo treinamento de uma árvore de decisão completa, e segue para o treinamento da seguinte quando acaba sua tarefa. Utilizamos o Spark em modo local (\texttt{local[k]}), em uma JVM, com $k$ \textit{threads} como executores. As $m=100$ árvores são divididas em $2k$ partições, de forma que exista um equilíbrio entre o balanceamento de carga e o custo fixo por tarefa no Spark (gerenciamento das \textit{threads}).
 
 \subsection{Algoritmo 2: KNN (Responsáveis: Leonardo Ryoichi Yakushijin Taniguti e Vinicius Yudi Oya)}
 % Detalhe o algoritmo, seus passos e as escolhas de projeto do primeiro algoritmo. Explique explicitamente as decisões tomadas para implementar o paralelismo ou a distribuição (ex: uso de Threads, ExecutorService, ForkJoin ou Spark).
 
-O algoritmo KNN para regressão prevê o valor de uma nova instância a partir das $K=5$ instâncias de treino mais próximas dela. Diferente da RandomForest, o KNN não possui uma etapa de treinamento: o modelo apenas em armazena o conjunto de treino, e todo o custo computacional fica na etapa de predição. Para cada ponto de teste, calculamos a distância euclidiana até todos os pontos do conjunto de treino, selecionamos os $K$ mais próximos e a previsão é dada pela média do alvo $y$ desses vizinhos.
+O algoritmo KNN para regressão prevê o valor de uma nova instância a partir das $K=5$ instâncias de treino mais próximas dela. Diferente da Random Forest, o KNN não possui uma etapa de treinamento: o modelo apenas armazena o conjunto de treino, e todo o custo computacional fica na etapa de predição. Para cada ponto de teste, calculamos a distância euclidiana até todos os pontos do conjunto de treino, selecionamos os $K$ mais próximos e a previsão é dada pela média do alvo $y$ desses vizinhos.
 
 Para selecionar os vizinhos, em vez de ordenar todas as distâncias, realizamos $K$ passagens sobre o vetor de distâncias, escolhendo a cada passagem o ponto mais próximo ainda não selecionado, com custo $O(K \cdot n)$ em vez de $O(n \log n)$. Como cada ponto de teste é comparado com todos os pontos de treino, o custo total do algoritmo é $O(n_{teste} \cdot n_{treino} \cdot d)$, ou seja, \textbf{cresce de forma quadrática com o tamanho do conjunto de dados}. Os atributos são utilizados com seus valores originais, sem normalização.
 
@@ -169,7 +171,7 @@ Para validar a implementação paralela, também implementamos uma versão seque
 \section{Setup Experimental}
 
 \subsection{Datasets Escolhidos}
-Foram escolhidos dois datasets reais e públicos do \textit{UCI Machine Learning Repository}, ambos com alvo numérico contínuo e sem valores ausentes: o \textit{3D Road Network}\footnote{KAUL, M. \textit{3D Road Network (North Jutland, Denmark)}. UCI Machine Learning Repository, 2013. \url{https://doi.org/10.24432/C5GP51}.} e o \textit{SGEMM GPU Kernel Performance}\footnote{PAREDES, E.; BALLESTER-RIPOLL, R. \textit{SGEMM GPU kernel performance}. UCI Machine Learning Repository, 2017. \url{https://doi.org/10.24432/C5MK70}.}. Os dois superam os 150 mil pontos exigidos no maior teste, mas diferem em dimensionalidade, tipo de atributo e distribuição do alvo. A Tabela~\ref{tab:datasets} resume essas diferenças, com as estatísticas calculadas sobre os conjuntos completos após a preparação.
+Foram escolhidos dois datasets reais e públicos do \textit{UCI Machine Learning Repository}, ambos com alvo numérico contínuo e sem valores ausentes: o \textit{3D Road Network}\footnote{KAUL, M. \textit{3D Road Network (North Jutland, Denmark)}. UCI Machine Learning Repository, 2013. \url{https://doi.org/10.24432/C5GP51}.} e o \textit{SGEMM GPU Kernel Performance}\footnote{PAREDES, E.; BALLESTER-RIPOLL, R. \textit{SGEMM GPU kernel performance}. UCI Machine Learning Repository, 2017. \url{https://doi.org/10.24432/C5MK70}.}. Os dois superam os 150 mil pontos do maior tamanho recomendado, mas diferem em dimensionalidade, tipo de atributo e distribuição do alvo. A Tabela~\ref{tab:datasets} resume essas diferenças, com as estatísticas calculadas sobre os conjuntos completos após a preparação.
 
 \begin{table}[H]
 \centering
@@ -208,72 +210,131 @@ Assimetria do alvo & $1{,}21$ & $3{,}93$ \\
 \end{itemize}
 Os dez primeiros assumem de duas a quatro potências de dois, e os quatro últimos valem 0 ou 1. Cada configuração foi executada quatro vezes, e o alvo adotado é a média desses quatro tempos, em milissegundos. A distribuição é bastante assimétrica: a média é cerca de três vezes a mediana, e 1\% das configurações ultrapassa 2.200~ms.
 
-\paragraph{Amostragem.} A escalabilidade é avaliada com amostras de 10 mil a 150 mil pontos, em passos de 10 mil. Para cada tamanho, os índices do arquivo completo são embaralhados com a mesma seed, e os primeiros $n$ são selecionados, sendo $n$ o tamanho da amostra. O embaralhamento evita amostras enviesadas, já que os registros originais estão ordenados por via, no primeiro dataset, e por configuração, no segundo. Como a seed é a mesma, os dois algoritmos recebem exatamente os mesmos pontos, e cada amostra contém integralmente as menores.
+\paragraph{Amostragem.} A escalabilidade é avaliada com 10 tamanhos de amostra, de 10\% a 100\% de cada conjunto, em passos de 10\%: de 43.487 a 434.874 pontos no 3D Road Network (passos de cerca de 43,5 mil) e de 24.160 a 241.600 pontos no SGEMM GPU (passos de 24.160). Optamos por ir até o conjunto completo, acima dos 150 mil pontos recomendados, porque com tamanhos menores os custos fixos do Spark ainda dominam o tempo e a diferença de complexidade entre os algoritmos fica pouco visível; o intervalo recomendado continua representado pelos primeiros pontos de cada curva. Em cada amostra, 80\% dos pontos são usados para treino e 20\% para teste, e cada configuração foi executada 3 vezes. Para cada tamanho, os índices do arquivo completo são embaralhados com a mesma seed, e os primeiros $n$ são selecionados, sendo $n$ o tamanho da amostra. O embaralhamento evita amostras enviesadas, já que os registros originais estão ordenados por via, no primeiro dataset, e por configuração, no segundo. Como a seed é a mesma, os dois algoritmos recebem exatamente os mesmos pontos, e cada amostra contém integralmente as menores.
 
 \subsection{Linguagem e Configuração do Ambiente}
 % Informe a linguagem utilizada (Java ou Scala/Spark) e descreva o ambiente de hardware e software utilizado para os testes (número de núcleos/cores da CPU, limite de memória alocado para a JVM). 
-Para o desenvolvimento dos algoritmos, utilizamos a linguagem Scala (versão 2.13.18) com o Apache Spark (versão 4.2.0), com o sbt (versão 1.12.15) para a compilação e execução do projeto, executado sobre o OpenJDK 21. Os scripts de download dos dados, de automação dos testes de escalabilidade e de geração dos gráficos foram escritos em Python 3, com a biblioteca \textit{matplotlib}.
+Para o desenvolvimento dos algoritmos, utilizamos a linguagem Scala (versão 2.13.18) com o Apache Spark (versão 4.2.0), com o sbt (versão 1.12.15) para a compilação e execução do projeto, executado sobre o Java (JDK 24). Os scripts de download dos dados, de automação dos testes de escalabilidade e de geração dos gráficos foram escritos em Python 3, com a biblioteca \textit{matplotlib}.
 
-O Spark foi executado em modo local (\texttt{local[k]}), no qual o \textit{driver} e os executores rodam em uma única JVM e o paralelismo é feito por $k$ \textit{threads} locais, com a abstração dos RDDs do Spark. O número de \textit{threads} é passado como argumento na execução, e em todos os testes utilizamos $k = 16$ [CONFIRMAR SE O TESTE FINAL REALMENTE FIZEMOS COM ISSO], o mesmo valor para os dois algoritmos.
+O Spark foi executado em modo local (\texttt{local[k]}), no qual o \textit{driver} e os executores rodam em uma única JVM e o paralelismo é feito por $k$ \textit{threads} locais, com a abstração dos RDDs do Spark. O número de \textit{threads} é passado como argumento na execução. Nas execuções paralelas, utilizamos \texttt{local[*]}, que na máquina de testes corresponde a $k = 10$ \textit{threads}, o mesmo valor para os dois algoritmos. Nas execuções sem paralelização, a Random Forest foi executada com \texttt{local[1]}, e o KNN com a versão sequencial (\texttt{knnsequencial}), que executa a mesma função de predição em um laço simples, sem usar o Spark. Todas as execuções usaram o mesmo limite de memória da JVM (\texttt{-Xmx4g}), e cada execução foi feita em uma JVM nova, para que uma execução não influenciasse a seguinte. Os dois algoritmos são executados pela mesma interface (\texttt{runMain Main <algoritmo> <dataset> <n> [threads]}) e imprimem o resultado no mesmo formato, com o tempo e o RMSE. O tempo medido corresponde apenas ao algoritmo: a contagem começa depois da leitura do CSV, da separação entre treino e teste e da inicialização do Spark, e termina após o cálculo do RMSE. As execuções foram automatizadas pelo script \path{scripts/experimentos_completos.py}, e os gráficos foram gerados a partir dos arquivos de resultados salvos na pasta \texttt{resultados/} do repositório.
 
-[DESCREVER A MAQUINA QUE UTILIZAMOS PARA OS TESTES FINAIS]
+Todos os testes dos dois algoritmos foram executados na mesma máquina, um notebook com processador Apple M4, de 10 núcleos (4 de desempenho e 6 de eficiência), e 16~GB de memória RAM, procurando evitar o uso de outras aplicações durante as medições.
 
 \section{Análise de Escalabilidade}
 
-Os gráficos a seguir mostram o tempo de execução dos dois algoritmos conforme o tamanho do conjunto de dados aumenta, de 10 mil a 150 mil pontos, em passos de 10 mil.
+Os gráficos a seguir mostram a média das 3 execuções de cada tamanho, com a faixa entre o menor e o maior tempo medido. Nos dois algoritmos, as versões com e sem paralelização produziram exatamente o mesmo RMSE em todos os tamanhos, o que confirma que a paralelização altera apenas o tempo de execução, e não o resultado.
+
+\subsection{Escalabilidade dos algoritmos paralelos}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.8\textwidth]{figuras/logo_uel.png} %COLOCAR GRAFICO DE ESCALABILIDADE 3D ROAD NETWORK QUANDO FINALIZAR EXECUÇÃO FINAL
-	\caption{Tempo de execução por tamanho do conjunto de dados no 3D Road Network.}
+	\includegraphics[width=0.8\textwidth]{figuras/grafico_road.png}
+	\caption{Tempo de execução do KNN e da Random Forest paralelos (\texttt{local[*]}) por tamanho do conjunto de dados no 3D Road Network.}
 	\label{fig:road}
 \end{figure}
 
-No 3D Road Network (Figura~\ref{fig:road}), os dois algoritmos começam com quase o mesmo tempo, em torno de [PREENCHER COM VALOR EXATO] segundos com 10 mil pontos. Conforme o conjunto aumenta, o tempo do KNN cresce cada vez mais rápido, chegando a cerca de [PREENCHER COM VALOR EXATO] segundos com 150 mil pontos, enquanto a Random Forest cresce bem mais devagar, chegando a cerca de [PREENCHER COM VALOR EXATO] segundos.
+No 3D Road Network (Figura~\ref{fig:road}), o KNN começa mais rápido: com 43.487 pontos, levou 0,82~s, contra 2,29~s da Random Forest, cerca de 2,8 vezes menos. Conforme o conjunto aumenta, porém, o tempo do KNN cresce cada vez mais rápido, e as curvas se cruzam entre 217 mil e 261 mil pontos. Com o conjunto completo, de 434.874 pontos, o KNN levou 31,47~s e a Random Forest 19,90~s.
 
-Como cada ponto de teste no KNN é comparado com todos os pontos de treino, o custo é quadrático, e por isso a curva vai ficando mais inclinada conforme o conjunto cresce. Com conjuntos pequenos esse crescimento aparece menos, porque os custos fixos do Spark, como o \textit{broadcast} dos dados e o agendamento das tarefas, pesam mais quando há pouco trabalho (overhead). O principal gargalo do KNN é o próprio algoritmo: dividir os pontos de teste entre as \textit{threads} reduz o tempo, mas não muda a complexidade quadrática, já que cada \textit{thread} ainda compara seus pontos com todo o conjunto de treino.
+O formato das curvas condiz com a complexidade de cada algoritmo. Ao dobrar o conjunto, de 217.437 para 434.874 pontos, o tempo do KNN aumentou 3,9 vezes, próximo das 4 vezes esperadas para um custo quadrático, já que cada ponto de teste é comparado com todos os pontos de treino. Com conjuntos pequenos esse crescimento aparece menos, porque os custos fixos do Spark, como o \textit{broadcast} dos dados e o agendamento das tarefas, pesam mais quando há pouco trabalho (\textit{overhead}). O principal gargalo do KNN é o próprio algoritmo: dividir os pontos de teste entre as \textit{threads} reduz o tempo, mas não muda a complexidade quadrática, já que cada \textit{thread} ainda compara seus pontos com todo o conjunto de treino.
 
-A Random Forest cresceu de forma quase linear, o que também condiz com a complexidade log-linear do ajuste, já que o fator $\log n$ varia pouco entre 10 mil e 150 mil pontos. Como o tempo com 10 mil pontos é praticamente igual ao do KNN, boa parte do tempo com conjuntos pequenos vem dos custos fixos do Spark, e não da construção das árvores. Além disso, o paralelismo da Random Forest é limitado ao número de árvores, e o tempo total depende da \textit{thread} que termina por último. A predição e o cálculo do erro também são feitos de forma sequencial no \textit{driver}, mas representam uma parte pequena do tempo.
+Na Random Forest, o mesmo aumento do conjunto multiplicou o tempo por 2,2, o que condiz com a complexidade log-linear do ajuste: o fator $n$ dobra, e o fator $\log n$ aumenta apenas cerca de 6\%. Com conjuntos pequenos, a Random Forest é mais lenta que o KNN porque precisa construir as 100 árvores mesmo com poucos dados, enquanto o trabalho do KNN ainda é pequeno. Além disso, o paralelismo da Random Forest é limitado ao número de árvores, e o tempo total depende da \textit{thread} que termina por último. A predição e o cálculo do erro também são feitos de forma sequencial no \textit{driver}, mas representam uma parte pequena do tempo.
 
-As curvas também apresentam algumas oscilações, como o salto do KNN entre 120 mil e 130 mil pontos. Essas variações provavelmente vêm de fatores externos ao algoritmo, já que os testes foram feitos em um notebook.
+A curva do KNN também apresenta um salto em 391.387 pontos, com média de 31,19~s, praticamente igual à do conjunto completo. Nesse ponto, as três repetições variaram bastante, de 24,36~s a 36,32~s, e o menor tempo fica próximo dos 24,1~s esperados pelo crescimento quadrático a partir do ponto anterior. Essa variação provavelmente vem de fatores externos ao algoritmo, como a coleta de lixo da JVM ou processos do sistema, já que os testes foram feitos em um notebook.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.8\textwidth]{figuras/logo_uel.png} %COLOCAR GRAFICO DE ESCALABILIDADE SGEMM GPU AQUI QUANDO FINALIZAR EXECUÇÃO FINAL
-	\caption{Tempo de execução por tamanho do conjunto de dados no SGEMM GPU Kernel Performance.}
+	\includegraphics[width=0.8\textwidth]{figuras/grafico_sgemm.png}
+	\caption{Tempo de execução do KNN e da Random Forest paralelos (\texttt{local[*]}) por tamanho do conjunto de dados no SGEMM GPU Kernel Performance.}
 	\label{fig:sgemm}
 \end{figure}
 
-No SGEMM GPU Kernel Performance (Figura~\ref{fig:sgemm}), o comportamento é parecido, mas a diferença entre os algoritmos é ainda maior. Com 10 mil pontos, os dois levam entre 2 e 3 segundos, enquanto com 150 mil pontos o KNN leva cerca de [PREENCHER COM VALOR EXATO] segundos e a Random Forest cerca de [PREENCHER COM VALOR EXATO] segundos.
+No SGEMM GPU Kernel Performance (Figura~\ref{fig:sgemm}), o comportamento é parecido, mas o cruzamento acontece antes. Com 24.160 pontos, o KNN levou 0,60~s e a Random Forest 1,71~s. Os dois praticamente empatam com 120.800 pontos (5,13~s e 4,97~s), e com o conjunto completo, de 241.600 pontos, o KNN levou 22,97~s e a Random Forest 9,91~s, ou seja, 2,3 vezes menos.
 
-No KNN, o crescimento quadrático fica mais claro do que no 3D Road Network. Como o SGEMM tem 14 atributos, contra apenas 2 do 3D Road Network, cada cálculo de distância é mais caro, e os custos fixos passam a ser uma parte menor do tempo total. Com 150 mil pontos, o KNN levou cerca de [PREENCHER COM VALOR EXATO] vezes mais tempo do que no 3D Road Network.
+Como o SGEMM tem 14 atributos, contra apenas 2 do 3D Road Network, cada cálculo de distância do KNN é mais caro. Com tamanhos praticamente iguais (217.437 e 217.440 pontos), o KNN levou 2,2 vezes mais tempo no SGEMM (17,66~s contra 7,98~s). A diferença é menor que a razão entre os números de atributos (7 vezes) porque, para cada ponto de teste, o KNN também percorre o vetor de distâncias $K = 5$ vezes para escolher os vizinhos, um custo que não depende do número de atributos. Somando as duas etapas, o custo por par de pontos é proporcional a $d + K$, ou seja, 7 no 3D Road Network e 19 no SGEMM, uma razão de cerca de 2,7, da mesma ordem da observada.
 
-A Random Forest continuou crescendo de forma quase linear. Com 150 mil pontos, ela levou cerca de [PREENCHER COM VALOR EXATO] vezes mais tempo do que no 3D Road Network, o que é esperado: com $d = 14$, são sorteados 3 atributos por divisão, contra apenas 1 no 3D Road Network, então cada nó faz três vezes mais ordenações.
+Na Random Forest, por outro lado, o tempo foi praticamente o mesmo nos dois conjuntos com tamanhos iguais (8,92~s e 8,99~s com cerca de 217 mil pontos). Esperávamos um custo maior no SGEMM, já que, com $d = 14$, são sorteados 3 atributos por divisão, contra apenas 1 no 3D Road Network. Uma possível explicação, que não chegamos a verificar, é que os atributos do SGEMM assumem poucos valores distintos (potências de dois e valores binários), o que reduz a quantidade de cortes candidatos avaliados em cada nó.
 
-De forma geral, os resultados mostram que a complexidade do algoritmo pesa mais do que o paralelismo. Mesmo dividindo o trabalho entre as \textit{threads}, o KNN se torna o algoritmo mais lento conforme o conjunto cresce, já que seu custo continua quadrático. Já com conjuntos pequenos, os dois algoritmos têm tempos parecidos, mostrando que nessa faixa o tempo é dominado pelos custos fixos do Spark, e não pelo algoritmo.
+\subsection{Comparação com e sem paralelização}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/par_tempo_knn.png}
+	\caption{Tempo de execução do KNN com paralelização (\texttt{local[*]}) e sem paralelização (versão sequencial), nos dois conjuntos de dados.}
+	\label{fig:par_knn}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/par_tempo_rf.png}
+	\caption{Tempo de execução da Random Forest com paralelização (\texttt{local[*]}) e sem paralelização (\texttt{local[1]}), nos dois conjuntos de dados.}
+	\label{fig:par_rf}
+\end{figure}
+
+A Figura~\ref{fig:par_knn} compara o KNN paralelo com a versão sequencial, e a Figura~\ref{fig:par_rf} compara a Random Forest paralela com a mesma implementação executada com uma única \textit{thread}. Com o conjunto completo, a paralelização reduziu o tempo do KNN de 148,64~s para 31,47~s no 3D Road Network (\textit{speedup} de 4,7) e de 172,32~s para 22,97~s no SGEMM (\textit{speedup} de 7,5). Na Random Forest, o tempo caiu de 98,06~s para 19,90~s no 3D Road Network (\textit{speedup} de 4,9) e de 41,28~s para 9,91~s no SGEMM (\textit{speedup} de 4,2). Em todos os casos, o \textit{speedup} é menor nos conjuntos pequenos, em que os custos fixos do Spark consomem boa parte do ganho, e aumenta conforme o conjunto cresce.
+
+O \textit{speedup} de 7,5 do KNN no SGEMM, porém, não vem apenas do paralelismo. No experimento da próxima seção, a versão com Spark executada com uma única \textit{thread} levou 91,02~s com o conjunto completo do SGEMM, quase metade dos 172,32~s da versão sequencial, e a versão sequencial cresceu 6,8 vezes ao dobrar o conjunto, de 120.800 para 241.600 pontos, mais do que as 4 vezes esperadas. Não investigamos a causa a fundo; uma hipótese é o padrão de acesso à memória, já que, na versão com Spark, os pontos de teste são copiados para as partições antes do processamento. No 3D Road Network essa diferença não apareceu (148,64~s na versão sequencial e 153,88~s com uma \textit{thread} no Spark). Por isso, o \textit{speedup} medido na próxima seção, que compara a mesma implementação com diferentes números de \textit{threads}, é a medida mais justa do ganho da paralelização.
+
+\subsection{Variação do número de \textit{threads}}
+
+Como avaliação adicional, medimos o tempo de cada algoritmo com $k = 1, 2, 4, 8$ e $10$ \textit{threads} (o último com \texttt{local[*]}), em 5 tamanhos de conjunto (10\%, 25\%, 50\%, 75\% e 100\% de cada dataset). O \textit{speedup} é calculado em relação à mesma implementação com uma \textit{thread}, $S_k = T_1 / T_k$, e a eficiência é $E_k = S_k / k$. A Figura~\ref{fig:threads} mostra os resultados.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/threads_speedup_knn_road.png}
+		\caption{KNN, 3D Road Network.}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/threads_speedup_knn_sgemm.png}
+		\caption{KNN, SGEMM GPU.}
+	\end{subfigure}
+
+	\vspace{0.3cm}
+	\begin{subfigure}{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/threads_speedup_rf_road.png}
+		\caption{Random Forest, 3D Road Network.}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/threads_speedup_rf_sgemm.png}
+		\caption{Random Forest, SGEMM GPU.}
+	\end{subfigure}
+	\caption{\textit{Speedup} ($T_1/T_k$) por número de \textit{threads}, para diferentes tamanhos de conjunto. A linha tracejada indica o \textit{speedup} ideal ($S_k = k$).}
+	\label{fig:threads}
+\end{figure}
+
+Com 2 \textit{threads}, os dois algoritmos ficam próximos do ideal a partir de 25\% do conjunto, com eficiência entre 79\% e 99\%. A partir daí, cada \textit{thread} adicional traz um ganho cada vez menor: com 10 \textit{threads} e o conjunto completo, o \textit{speedup} foi de 4,08 e 4,16 no KNN (3D Road Network e SGEMM) e de 5,05 e 4,40 na Random Forest, o que corresponde a uma eficiência entre 41\% e 50\%. Em alguns casos do KNN, usar 10 \textit{threads} foi até mais lento que usar 8, como no conjunto completo do 3D Road Network (37,74~s contra 35,33~s). Nos conjuntos menores, o ganho é ainda mais limitado: com 43.487 pontos, o \textit{speedup} do KNN no 3D Road Network não passou de 2,7.
+
+De forma geral, os resultados mostram que a complexidade do algoritmo pesa mais do que o paralelismo. Os dois algoritmos tiveram ganhos parecidos com a paralelização, entre 4 e 5 vezes com 10 \textit{threads}, mas isso não muda a forma das curvas: com conjuntos pequenos, o KNN é o mais rápido, e com conjuntos grandes o custo quadrático faz com que ele se torne o mais lento, mesmo paralelizado.
 
 \section{Conclusões}
-% Resuma as principais conclusões obtidas a partir dos experimentos práticos. Comente qual dos algoritmos apresentou melhor desempenho e escalabilidade sob diferentes volumes de dados. Aponte limitações da implementação atual e sugira possíveis melhorias ou trabalhos futuros.
 
-A partir dos experimentos, a Random Forest apresentou o melhor desempenho e a melhor escalabilidade nos dois conjuntos de dados. Com 150 mil pontos, ela foi cerca de [PREENCHER COM VALOR EXATO] vezes mais rápida que o KNN no 3D Road Network e cerca de [PREENCHER COM VALOR EXATO] vezes mais rápida no SGEMM GPU Kernel Performance. Isso acontece porque o custo de ajuste da Random Forest cresce de forma log-linear, enquanto o do KNN cresce de forma quadrática, já que cada ponto de teste é comparado com todos os pontos de treino. Com conjuntos pequenos, por outro lado, os dois algoritmos tiveram tempos parecidos, já que nessa faixa o tempo é dominado pelos custos fixos do Spark.
+A partir dos experimentos, a Random Forest apresentou a melhor escalabilidade nos dois conjuntos de dados, mas não o melhor desempenho em todos os tamanhos. Com conjuntos menores, o KNN foi mais rápido: com 10\% de cada conjunto, levou cerca de 2,8 vezes menos tempo que a Random Forest nos dois datasets. As curvas se cruzam por volta de 240 mil pontos no 3D Road Network e de 120 mil no SGEMM GPU, e com os conjuntos completos a Random Forest foi cerca de 1,6 vezes mais rápida que o KNN no 3D Road Network e 2,3 vezes mais rápida no SGEMM. Isso acontece porque o custo de ajuste da Random Forest cresce de forma log-linear, enquanto o do KNN cresce de forma quadrática, já que cada ponto de teste é comparado com todos os pontos de treino. Dentro do intervalo recomendado de até 150 mil pontos, o KNN foi mais rápido no 3D Road Network, e os dois ficaram praticamente empatados no SGEMM a partir de 120 mil pontos.
 
-Os resultados também mostram que o paralelismo, sozinho, não resolve o problema de escalabilidade de um algoritmo. As duas decomposições dividem bem o trabalho entre as \textit{threads}, mas não mudam a complexidade dos algoritmos: no KNN, o tempo continua crescendo de forma quadrática, apenas dividido pelo número de \textit{threads}.
+Os resultados também mostram que o paralelismo, sozinho, não resolve o problema de escalabilidade de um algoritmo. A paralelização reduziu o tempo dos dois algoritmos em cerca de 4 a 5 vezes com 10 \textit{threads}, sem alterar o resultado, mas não mudou a complexidade: no KNN, o tempo continua crescendo de forma quadrática, apenas dividido por um fator. Além disso, o ganho de cada \textit{thread} adicional foi diminuindo, com eficiência entre 41\% e 50\% com 10 \textit{threads}, por causa das partes não paralelizadas, da disputa pela memória e da diferença entre os núcleos de desempenho e de eficiência do processador.
 
-A implementação atual tem algumas limitações (intencionais). No KNN, não utilizamos nenhuma estrutura de busca, então cada ponto de teste precisa calcular a distância até todos os pontos de treino, e os atributos não são normalizados, o que faz com que atributos com valores maiores tenham mais peso na distância. Na Random Forest, o paralelismo é limitado ao número de árvores, cada árvore é construída de forma sequencial. Além disso, os testes foram feitos em apenas uma máquina, em modo local, e com um único número de \textit{threads}.
+A implementação atual tem algumas limitações (intencionais). No KNN, não utilizamos nenhuma estrutura de busca, então cada ponto de teste precisa calcular a distância até todos os pontos de treino, e os atributos não são normalizados, o que faz com que atributos com valores maiores tenham mais peso na distância. Na Random Forest, o paralelismo é limitado ao número de árvores, cada árvore é construída de forma sequencial, e a predição é feita de forma sequencial no \textit{driver}. Além disso, os testes foram feitos em apenas uma máquina, em modo local, sem avaliar a distribuição entre várias máquinas.
 
-Como trabalhos futuros, no KNN seria possível utilizar estruturas de busca como a KD-tree, evitando comparar cada ponto com todo o conjunto de treino. Na Random Forest, seria possível paralelizar também a predição e implementar a decomposição por nó, em que uma única árvore é construída por várias \textit{threads}, para avaliar o impacto de tarefas de granularidade mais fina.
+Como trabalhos futuros, na Random Forest seria possível paralelizar também a predição, que hoje é feita de forma sequencial no \textit{driver}, e implementar a decomposição por nó, em que uma única árvore é construída por várias \textit{threads}, comparando essa decomposição de granularidade mais fina com a decomposição por árvore adotada neste trabalho.
 
 \section*{Declaração de Uso de IA}
-% Declare explicitamente se a Inteligência Artificial foi utilizada no projeto (conforme as regras da disciplina: permitida apenas para leitura inicial de arquivos, scripts de automação de testes e plots de resultados).
 Ferramentas de IA generativa foram utilizadas nas seguintes etapas do projeto:
 
-\begin{itemize}[]
-\item Implementar a ingestão inicial dos arquivos em `download\_data.py`;
-\item Implementar a leitura inicial dos CSVs em `src/main/scala/Dados.scala`;
-\item Implementar a automação dos testes de escalabilidade em `scripts/testes\_escalabilidade.py`;
-\item Implementar a geração dos gráficos em `scripts/grafico\_escalabilidade.py`;
-\item Preparar o material de estudo da linguagem Scala da branch `estudos-scala`: enunciados dos exercícios (as respostas são dos integrantes), notas e scripts do ambiente Jupyter;
+\begin{itemize}
+\item implementar a ingestão inicial dos arquivos em \texttt{download\_data.py};
+\item implementar a leitura inicial dos CSVs em \path{src/main/scala/Dados.scala};
+\item implementar, em \path{scripts/testes_escalabilidade.py}, a automação dos testes de escalabilidade;
+\item implementar, em \path{scripts/experimentos_completos.py}, a automação dos experimentos apresentados neste relatório;
+\item implementar a geração dos gráficos em \path{scripts/grafico_escalabilidade.py} e \path{scripts/graficos_experimentos.py};
+\item preparar o material de estudo da linguagem Scala da branch \texttt{estudos-scala}: enunciados dos exercícios (as respostas são dos integrantes), notas e scripts do ambiente Jupyter;
+\item auxiliar na revisão do texto deste relatório e no preenchimento dos valores da análise de escalabilidade a partir dos arquivos em \texttt{resultados/}.
 \end{itemize}
 
-Não foi utilizada IA generativa na implementação dos algoritmos.
+As demais partes dos algoritmos, incluindo a Random Forest e as funções de distância, de busca dos vizinhos e de cálculo do erro do KNN, foram implementadas pelos integrantes sem uso de IA.
+
 \end{document}
