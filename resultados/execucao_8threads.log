@@ -1,0 +1,370 @@
+
+[rodando] knn / road: 45 execuções
+  [error] 20:11:07 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=10000 threads=8: 880.35 ms, rmse=7.014203
+  [error] 20:11:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=10000 threads=8: 807.63 ms, rmse=7.014203
+  [error] 20:11:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=10000 threads=8: 999.14 ms, rmse=7.014203
+  [error] 20:11:21 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=20000 threads=8: 1122.01 ms, rmse=5.779651
+  [error] 20:11:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=20000 threads=8: 1142.04 ms, rmse=5.779651
+  [error] 20:11:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=20000 threads=8: 922.56 ms, rmse=5.779651
+  [error] 20:11:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=30000 threads=8: 1156.03 ms, rmse=4.850582
+  [error] 20:11:40 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=30000 threads=8: 1173.60 ms, rmse=4.850582
+  [error] 20:11:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=30000 threads=8: 1223.64 ms, rmse=4.850582
+  [error] 20:11:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=40000 threads=8: 1727.57 ms, rmse=4.548204
+  [error] 20:11:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=40000 threads=8: 1778.80 ms, rmse=4.548204
+  [error] 20:12:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=40000 threads=8: 1925.31 ms, rmse=4.548204
+  [error] 20:12:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=50000 threads=8: 2451.78 ms, rmse=4.236110
+  [error] 20:12:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=50000 threads=8: 2135.83 ms, rmse=4.236110
+  [error] 20:12:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=50000 threads=8: 2193.83 ms, rmse=4.236110
+  [error] 20:12:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=60000 threads=8: 2632.09 ms, rmse=3.941716
+  [error] 20:12:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=60000 threads=8: 2768.04 ms, rmse=3.941716
+  [error] 20:12:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=60000 threads=8: 2670.09 ms, rmse=3.941716
+  [error] 20:12:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=70000 threads=8: 3358.72 ms, rmse=3.704893
+  [error] 20:12:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=70000 threads=8: 3659.33 ms, rmse=3.704893
+  [error] 20:12:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=70000 threads=8: 3273.10 ms, rmse=3.704893
+  [error] 20:13:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=80000 threads=8: 5175.57 ms, rmse=3.519093
+  [error] 20:13:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=80000 threads=8: 3833.98 ms, rmse=3.519093
+  [error] 20:13:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=80000 threads=8: 4183.40 ms, rmse=3.519093
+  [error] 20:13:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=90000 threads=8: 6026.17 ms, rmse=3.360908
+  [error] 20:13:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=90000 threads=8: 5375.49 ms, rmse=3.360908
+  [error] 20:13:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=90000 threads=8: 4873.48 ms, rmse=3.360908
+  [error] 20:13:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=100000 threads=8: 6278.18 ms, rmse=3.202408
+  [error] 20:14:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=100000 threads=8: 5996.84 ms, rmse=3.202408
+  [error] 20:14:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=100000 threads=8: 6007.60 ms, rmse=3.202408
+  [error] 20:14:24 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=110000 threads=8: 9024.59 ms, rmse=3.140615
+  [error] 20:14:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=110000 threads=8: 6825.86 ms, rmse=3.140615
+  [error] 20:14:47 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=110000 threads=8: 8299.94 ms, rmse=3.140615
+  [error] 20:14:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=120000 threads=8: 9608.18 ms, rmse=3.018211
+  [error] 20:15:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=120000 threads=8: 10927.49 ms, rmse=3.018211
+  [error] 20:15:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=120000 threads=8: 7441.00 ms, rmse=3.018211
+  [error] 20:15:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=130000 threads=8: 13303.34 ms, rmse=2.932779
+  [error] 20:15:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=130000 threads=8: 9860.76 ms, rmse=2.932779
+  [error] 20:16:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=130000 threads=8: 10707.65 ms, rmse=2.932779
+  [error] 20:16:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=140000 threads=8: 15183.88 ms, rmse=2.813326
+  [error] 20:16:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=140000 threads=8: 15337.50 ms, rmse=2.813326
+  [error] 20:17:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=140000 threads=8: 11446.34 ms, rmse=2.813326
+  [error] 20:17:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=150000 threads=8: 15922.30 ms, rmse=2.701342
+  [error] 20:17:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=150000 threads=8: 12072.23 ms, rmse=2.701342
+  [error] 20:17:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn road n=150000 threads=8: 11434.60 ms, rmse=2.701342
+
+[rodando] knn / sgemm: 45 execuções
+  [error] 20:18:10 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=10000 threads=8: 729.42 ms, rmse=161.855769
+  [error] 20:18:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=10000 threads=8: 800.77 ms, rmse=161.855769
+  [error] 20:18:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=10000 threads=8: 781.95 ms, rmse=161.855769
+  [error] 20:18:24 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=20000 threads=8: 1048.51 ms, rmse=163.515617
+  [error] 20:18:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=20000 threads=8: 1262.22 ms, rmse=163.515617
+  [error] 20:18:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=20000 threads=8: 1122.12 ms, rmse=163.515617
+  [error] 20:18:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=30000 threads=8: 1833.84 ms, rmse=157.199476
+  [error] 20:18:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=30000 threads=8: 1973.48 ms, rmse=157.199476
+  [error] 20:18:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=30000 threads=8: 2010.29 ms, rmse=157.199476
+  [error] 20:18:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=40000 threads=8: 2979.67 ms, rmse=162.141219
+  [error] 20:19:01 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=40000 threads=8: 2610.29 ms, rmse=162.141219
+  [error] 20:19:07 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=40000 threads=8: 2650.06 ms, rmse=162.141219
+  [error] 20:19:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=50000 threads=8: 3370.82 ms, rmse=152.817303
+  [error] 20:19:20 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=50000 threads=8: 3342.92 ms, rmse=152.817303
+  [error] 20:19:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=50000 threads=8: 3556.97 ms, rmse=152.817303
+  [error] 20:19:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=60000 threads=8: 4519.10 ms, rmse=144.984294
+  [error] 20:19:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=60000 threads=8: 4525.93 ms, rmse=144.984294
+  [error] 20:19:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=60000 threads=8: 4515.16 ms, rmse=144.984294
+  [error] 20:19:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=70000 threads=8: 5857.07 ms, rmse=152.911324
+  [error] 20:20:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=70000 threads=8: 5947.95 ms, rmse=152.911324
+  [error] 20:20:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=70000 threads=8: 5734.29 ms, rmse=152.911324
+  [error] 20:20:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=80000 threads=8: 8451.34 ms, rmse=144.807570
+  [error] 20:20:40 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=80000 threads=8: 6925.33 ms, rmse=144.807570
+  [error] 20:20:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=80000 threads=8: 8116.23 ms, rmse=144.807570
+  [error] 20:21:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=90000 threads=8: 9335.08 ms, rmse=134.430096
+  [error] 20:21:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=90000 threads=8: 11586.40 ms, rmse=134.430096
+  [error] 20:21:30 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=90000 threads=8: 8855.38 ms, rmse=134.430096
+  [error] 20:21:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=100000 threads=8: 10575.05 ms, rmse=130.177240
+  [error] 20:21:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=100000 threads=8: 10315.58 ms, rmse=130.177240
+  [error] 20:22:10 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=100000 threads=8: 10896.20 ms, rmse=130.177240
+  [error] 20:22:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=110000 threads=8: 12233.36 ms, rmse=127.919378
+  [error] 20:22:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=110000 threads=8: 13989.53 ms, rmse=127.919378
+  [error] 20:22:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=110000 threads=8: 16891.06 ms, rmse=127.919378
+  [error] 20:23:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=120000 threads=8: 15423.05 ms, rmse=126.068749
+  [error] 20:23:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=120000 threads=8: 18487.81 ms, rmse=126.068749
+  [error] 20:24:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=120000 threads=8: 17363.37 ms, rmse=126.068749
+  [error] 20:24:21 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=130000 threads=8: 18345.93 ms, rmse=122.998240
+  [error] 20:24:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=130000 threads=8: 19326.81 ms, rmse=122.998240
+  [error] 20:25:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=130000 threads=8: 18255.35 ms, rmse=122.998240
+  [error] 20:25:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=140000 threads=8: 21086.81 ms, rmse=120.352091
+  [error] 20:25:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=140000 threads=8: 22845.24 ms, rmse=120.352091
+  [error] 20:26:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=140000 threads=8: 26356.16 ms, rmse=120.352091
+  [error] 20:26:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=150000 threads=8: 30851.95 ms, rmse=116.335203
+  [error] 20:27:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=150000 threads=8: 30864.56 ms, rmse=116.335203
+  [error] 20:27:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  knn sgemm n=150000 threads=8: 22987.20 ms, rmse=116.335203
+
+[rodando] rf / road: 45 execuções
+  [error] 20:28:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=10000 threads=8: 2254.24 ms, rmse=8.285707
+  [error] 20:28:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=10000 threads=8: 2302.87 ms, rmse=8.285707
+  [error] 20:28:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=10000 threads=8: 2387.13 ms, rmse=8.285707
+  [error] 20:28:47 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=20000 threads=8: 3198.66 ms, rmse=7.165088
+  [error] 20:28:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=20000 threads=8: 3467.23 ms, rmse=7.165088
+  [error] 20:29:01 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=20000 threads=8: 2834.75 ms, rmse=7.165088
+  [error] 20:29:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=30000 threads=8: 3830.10 ms, rmse=6.797616
+  [error] 20:29:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=30000 threads=8: 3445.93 ms, rmse=6.797616
+  [error] 20:29:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=30000 threads=8: 3443.55 ms, rmse=6.797616
+  [error] 20:29:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=40000 threads=8: 4498.43 ms, rmse=6.381090
+  [error] 20:29:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=40000 threads=8: 4009.58 ms, rmse=6.381090
+  [error] 20:29:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=40000 threads=8: 4654.17 ms, rmse=6.381090
+  [error] 20:29:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=50000 threads=8: 5029.93 ms, rmse=6.404987
+  [error] 20:30:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=50000 threads=8: 4839.01 ms, rmse=6.404987
+  [error] 20:30:10 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=50000 threads=8: 4774.37 ms, rmse=6.404987
+  [error] 20:30:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=60000 threads=8: 5012.10 ms, rmse=6.266175
+  [error] 20:30:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=60000 threads=8: 5145.78 ms, rmse=6.266175
+  [error] 20:30:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=60000 threads=8: 5329.50 ms, rmse=6.266175
+  [error] 20:30:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=70000 threads=8: 5831.55 ms, rmse=6.158987
+  [error] 20:30:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=70000 threads=8: 5833.11 ms, rmse=6.158987
+  [error] 20:31:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=70000 threads=8: 6003.25 ms, rmse=6.158987
+  [error] 20:31:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=80000 threads=8: 6216.14 ms, rmse=5.996702
+  [error] 20:31:24 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=80000 threads=8: 6065.90 ms, rmse=5.996702
+  [error] 20:31:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=80000 threads=8: 6495.63 ms, rmse=5.996702
+  [error] 20:31:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=90000 threads=8: 7358.30 ms, rmse=5.885543
+  [error] 20:31:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=90000 threads=8: 6863.82 ms, rmse=5.885543
+  [error] 20:32:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=90000 threads=8: 6864.26 ms, rmse=5.885543
+  [error] 20:32:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=100000 threads=8: 7325.62 ms, rmse=5.894522
+  [error] 20:32:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=100000 threads=8: 7774.01 ms, rmse=5.894522
+  [error] 20:32:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=100000 threads=8: 7690.31 ms, rmse=5.894522
+  [error] 20:32:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=110000 threads=8: 8253.59 ms, rmse=5.759692
+  [error] 20:33:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=110000 threads=8: 8477.03 ms, rmse=5.759692
+  [error] 20:33:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=110000 threads=8: 8153.14 ms, rmse=5.759692
+  [error] 20:33:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=120000 threads=8: 9155.16 ms, rmse=5.758421
+  [error] 20:33:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=120000 threads=8: 9184.60 ms, rmse=5.758421
+  [error] 20:33:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=120000 threads=8: 9551.89 ms, rmse=5.758421
+  [error] 20:34:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=130000 threads=8: 9692.06 ms, rmse=5.840592
+  [error] 20:34:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=130000 threads=8: 9972.70 ms, rmse=5.840592
+  [error] 20:34:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=130000 threads=8: 9737.21 ms, rmse=5.840592
+  [error] 20:34:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=140000 threads=8: 11193.81 ms, rmse=5.797659
+  [error] 20:35:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=140000 threads=8: 10828.21 ms, rmse=5.797659
+  [error] 20:35:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=140000 threads=8: 10685.39 ms, rmse=5.797659
+  [error] 20:35:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=150000 threads=8: 11321.04 ms, rmse=5.762609
+  [error] 20:35:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=150000 threads=8: 11423.63 ms, rmse=5.762609
+  [error] 20:35:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf road n=150000 threads=8: 11659.75 ms, rmse=5.762609
+
+[rodando] rf / sgemm: 45 execuções
+  [error] 20:36:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=10000 threads=8: 2494.20 ms, rmse=156.484454
+  [error] 20:36:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=10000 threads=8: 2498.48 ms, rmse=156.484454
+  [error] 20:36:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=10000 threads=8: 2317.22 ms, rmse=156.484454
+  [error] 20:36:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=20000 threads=8: 2897.14 ms, rmse=134.195940
+  [error] 20:36:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=20000 threads=8: 3252.14 ms, rmse=134.195940
+  [error] 20:36:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=20000 threads=8: 3242.49 ms, rmse=134.195940
+  [error] 20:36:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=30000 threads=8: 4400.67 ms, rmse=124.999724
+  [error] 20:37:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=30000 threads=8: 3676.99 ms, rmse=124.999724
+  [error] 20:37:13 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=30000 threads=8: 4111.03 ms, rmse=124.999724
+  [error] 20:37:21 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=40000 threads=8: 4062.28 ms, rmse=120.453705
+  [error] 20:37:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=40000 threads=8: 4930.55 ms, rmse=120.453705
+  [error] 20:37:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=40000 threads=8: 4086.12 ms, rmse=120.453705
+  [error] 20:37:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=50000 threads=8: 5235.23 ms, rmse=112.267286
+  [error] 20:37:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=50000 threads=8: 5800.25 ms, rmse=112.267286
+  [error] 20:38:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=50000 threads=8: 4789.03 ms, rmse=112.267286
+  [error] 20:38:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=60000 threads=8: 6164.50 ms, rmse=114.070042
+  [error] 20:38:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=60000 threads=8: 6509.24 ms, rmse=114.070042
+  [error] 20:38:32 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=60000 threads=8: 5361.30 ms, rmse=114.070042
+  [error] 20:38:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=70000 threads=8: 7256.77 ms, rmse=116.840720
+  [error] 20:38:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=70000 threads=8: 6627.66 ms, rmse=116.840720
+  [error] 20:39:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=70000 threads=8: 6639.89 ms, rmse=116.840720
+  [error] 20:39:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=80000 threads=8: 7074.80 ms, rmse=111.591153
+  [error] 20:39:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=80000 threads=8: 7152.60 ms, rmse=111.591153
+  [error] 20:39:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=80000 threads=8: 7384.36 ms, rmse=111.591153
+  [error] 20:39:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=90000 threads=8: 8925.95 ms, rmse=104.901316
+  [error] 20:39:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=90000 threads=8: 8539.56 ms, rmse=104.901316
+  [error] 20:40:10 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=90000 threads=8: 8172.71 ms, rmse=104.901316
+  [error] 20:40:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=100000 threads=8: 8817.33 ms, rmse=102.385280
+  [error] 20:40:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=100000 threads=8: 9768.20 ms, rmse=102.385280
+  [error] 20:40:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=100000 threads=8: 8957.58 ms, rmse=102.385280
+  [error] 20:41:00 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=110000 threads=8: 10165.58 ms, rmse=104.937293
+  [error] 20:41:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=110000 threads=8: 10452.80 ms, rmse=104.937293
+  [error] 20:41:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=110000 threads=8: 9834.03 ms, rmse=104.937293
+  [error] 20:41:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=120000 threads=8: 10717.70 ms, rmse=105.066792
+  [error] 20:41:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=120000 threads=8: 10948.10 ms, rmse=105.066792
+  [error] 20:42:11 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=120000 threads=8: 10971.34 ms, rmse=105.066792
+  [error] 20:42:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=130000 threads=8: 11674.65 ms, rmse=100.183571
+  [error] 20:42:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=130000 threads=8: 11395.85 ms, rmse=100.183571
+  [error] 20:42:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=130000 threads=8: 12967.40 ms, rmse=100.183571
+  [error] 20:43:13 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=140000 threads=8: 12251.30 ms, rmse=103.802591
+  [error] 20:43:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=140000 threads=8: 12485.20 ms, rmse=103.802591
+  [error] 20:43:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=140000 threads=8: 13594.58 ms, rmse=103.802591
+  [error] 20:44:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=150000 threads=8: 13652.18 ms, rmse=100.053145
+  [error] 20:44:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=150000 threads=8: 13587.57 ms, rmse=100.053145
+  [error] 20:44:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  rf sgemm n=150000 threads=8: 13732.17 ms, rmse=100.053145
+
+[ok] resultados em /home/vitor/Projects/t1_comp_escalavel/resultados/tempos.csv

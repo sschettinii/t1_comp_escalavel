@@ -117,7 +117,7 @@
           \item 10 tamanhos: de \chave{10\% a 100\%} de cada dataset
           \item Variação de \textit{threads} (1, 2, 4, 8, *)
           \item 3 repetições por ponto (média; área: mín.--máx.)
-          \item Amostra com semente fixa (42); 80\% treino, 20\% teste
+          \item Amostra com seed fixa; 80\% treino, 20\% teste
           \item Mesmas condições para os dois algoritmos
         \end{itemize}
       \end{block}
@@ -184,7 +184,7 @@ RESULTADO,<algoritmo>,<dataset>,<n>,<threads>,<tempo_ms>,<rmse>
   \vspace{0.4cm}
   \begin{itemize}
     \item Árvores são independentes: problema \chave{embaraçosamente paralelo}
-    \item Cada árvore tem sua própria semente: sem estado compartilhado, sem sincronização
+    \item Cada árvore tem sua própria seed: sem estado compartilhado, sem sincronização
     \item $2k$ partições: equilíbrio entre balanceamento de carga e custo fixo por tarefa
   \end{itemize}
 \end{frame}
@@ -210,7 +210,7 @@ val arvores = sc.parallelize(0 until numArvores, numParticoes)         // (2)
     \setlength{\itemsep}{2pt}
     \item Treino enviado \chave{uma vez} e só lido pelas tarefas
     \item O RDD contém só os \chave{IDs das árvores}: cada tarefa recebe números inteiros, não dados
-    \item Semente por árvore: o resultado não depende da ordem de execução
+    \item Seed por árvore: o resultado não depende da ordem de execução
     \item Só as árvores prontas voltam ao \textit{driver}
   \end{enumerate}
 \end{frame}
@@ -351,7 +351,7 @@ math.sqrt(somaErros / yTeste.length)
         \begin{itemize}
           \item RMSE idêntico com 1, 2, 4, 8 e 10 \textit{threads}
           \item Ex.: Road, 43.487 pontos: \chave{6,407429} em todos
-          \item Garantido pela semente por árvore
+          \item Garantido pela seed por árvore
         \end{itemize}
       \end{block}
     \end{column}
